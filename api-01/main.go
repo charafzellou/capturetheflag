@@ -44,8 +44,8 @@ func main() {
 	http.HandleFunc("/submitSolution", submitChallenge)
 
 	// expose the flag
-	err := http.ListenAndServe(apiPort, nil)
+	err := http.ListenAndServe(apiPort, serialize(http.DefaultServeMux))
 	if err != nil {
-		log.Fatalf("A big mess has occured : ", err)
+		log.Fatalf("A big mess has occured : %v", err)
 	}
 }
