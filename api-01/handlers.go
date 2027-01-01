@@ -8,9 +8,15 @@ import (
 	"net/http"
 )
 
+// countRequest raises the level of a registered player.
+func countRequest(user string) {
+	if _, ok := usersSecrets[user]; ok {
+		levels[user]++
+	}
+}
+
 func handlerPing(w http.ResponseWriter, r *http.Request) {
 	randomWinner := genRand(1, 30)
-	level++
 	log.Printf("_______________\n")
 	log.Printf("handlerPing called:\n")
 	setHeaders(w, "GET")
@@ -32,7 +38,6 @@ func handlerPing(w http.ResponseWriter, r *http.Request) {
 }
 
 func handlerSignup(w http.ResponseWriter, r *http.Request) {
-	level++
 	log.Printf("_______________\n")
 	log.Printf("handlerSignup called:\n")
 	setHeaders(w, "POST")
@@ -61,12 +66,15 @@ func handlerSignup(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "User name is too long, once you got it figured out, maybe try to get your user's secret ?", http.StatusBadRequest)
 			return
 		} else {
-			// Add the user to the array
-			users = append(users, data.User)
+			// Add the user to the array, unless already registered
+			if _, ok := usersSecrets[data.User]; !ok {
+				users = append(users, data.User)
+				usersPoints[data.User] = 100
+			}
 			// set usersSecrets[data.User] as the key and hash of data.User as the value
 			hashUser := sha256.Sum256([]byte(data.User))
 			usersSecrets[data.User] = fmt.Sprintf("%x", hashUser)
-			usersPoints[data.User] = 100
+			countRequest(data.User)
 			// Respond with success message
 			log.Printf("New user has been saved: %s\n", data.User)
 			fmt.Fprintf(w, "All is good, your user has been saved: %s\n", data.User)
@@ -80,7 +88,6 @@ func handlerSignup(w http.ResponseWriter, r *http.Request) {
 }
 
 func handlerCheck(w http.ResponseWriter, r *http.Request) {
-	level++
 	log.Printf("_______________\n")
 	log.Printf("handlerCheck called:\n")
 	setHeaders(w, "POST")
@@ -94,6 +101,7 @@ func handlerCheck(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Failed to parse JSON body", http.StatusBadRequest)
 			return
 		}
+		countRequest(data.User)
 		log.Printf("Username used : %s\n", data.User)
 
 		// Check if the user is in the array
@@ -122,7 +130,6 @@ func handlerCheck(w http.ResponseWriter, r *http.Request) {
 }
 
 func handlerSecret(w http.ResponseWriter, r *http.Request) {
-	level++
 	log.Printf("_______________\n")
 	log.Printf("handlerSecret called:\n")
 	setHeaders(w, "POST")
@@ -136,6 +143,7 @@ func handlerSecret(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Failed to parse JSON body", http.StatusBadRequest)
 			return
 		}
+		countRequest(data.User)
 		log.Printf("Username used : %s\n", data.User)
 
 		// Check if the user is in the array
@@ -192,7 +200,7 @@ func handlerLevel(w http.ResponseWriter, r *http.Request) {
 					// heck if the user secret matches the one in the map
 					if usersSecrets[data.User] == data.Secret {
 						log.Printf("User secret matches the one in the map: %s\n", data.Secret)
-						fmt.Fprintf(w, "Level: %d\n", level)
+						fmt.Fprintf(w, "Level: %d\n", levels[data.User])
 						return
 					} else {
 						log.Printf("User secret does not match the one in the map: %s\n", data.Secret)
@@ -214,7 +222,6 @@ func handlerLevel(w http.ResponseWriter, r *http.Request) {
 }
 
 func handlerUserPoints(w http.ResponseWriter, r *http.Request) {
-	level++
 	log.Printf("_______________\n")
 	log.Printf("handlerUserPoints called:\n")
 	setHeaders(w, "POST")
@@ -228,6 +235,7 @@ func handlerUserPoints(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Failed to parse JSON body", http.StatusBadRequest)
 			return
 		}
+		countRequest(data.User)
 		log.Printf("Username used : %s\n", data.User)
 
 		// Check if the user is in the array

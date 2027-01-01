@@ -14,7 +14,7 @@ const (
 )
 
 var (
-	level        uint
+	levels       = make(map[string]uint)
 	users        []string
 	usersSecrets = make(map[string]string)
 	usersPoints  = make(map[string]uint)
@@ -46,6 +46,6 @@ func main() {
 	// expose the flag
 	err := http.ListenAndServe(apiPort, nil)
 	if err != nil {
-		log.Fatalf("A big mess has occured : ", err)
+		log.Fatalf("A big mess has occured : %v", err)
 	}
 }

@@ -9,7 +9,6 @@ import (
 )
 
 func getHint(w http.ResponseWriter, r *http.Request) {
-	level++
 	log.Printf("_______________\n")
 	log.Printf("getHint called:\n")
 	setHeaders(w, "POST")
@@ -23,6 +22,7 @@ func getHint(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Failed to parse JSON body", http.StatusBadRequest)
 			return
 		}
+		countRequest(data.User)
 
 		// Check if the user is in the array
 		for _, user := range users {
@@ -43,7 +43,7 @@ func getHint(w http.ResponseWriter, r *http.Request) {
 						case 0:
 							// hint := wikidata.org/wiki/Q13414952
 							// hint := "ASCII MD5 - Q 18 52 35"
-							nRand := genRand(0, 1)
+							nRand := genRand(0, 2)
 							if nRand == 0 {
 								hint = "This is clearly not a binary : 81 49 56 53 50 51 53"
 							} else {
@@ -56,7 +56,7 @@ func getHint(w http.ResponseWriter, r *http.Request) {
 						case 2:
 							// hint := "https://fortrabbit.github.io/quotes/"
 							// hint := "https://tinyurl.com/ctf-esgi-20230929"
-							nRand := genRand(0, 2)
+							nRand := genRand(0, 3)
 							if nRand == 0 {
 								hint = "Tiny Path [ctf-school-????????]"
 							} else if nRand == 1 {
@@ -93,7 +93,6 @@ func getHint(w http.ResponseWriter, r *http.Request) {
 }
 
 func getChallenge(w http.ResponseWriter, r *http.Request) {
-	level++
 	log.Printf("_______________\n")
 	log.Printf("getChallenge called:\n")
 	setHeaders(w, "POST")
@@ -107,6 +106,7 @@ func getChallenge(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Failed to parse JSON body", http.StatusBadRequest)
 			return
 		}
+		countRequest(data.User)
 
 		// Check if the user is in the array
 		for _, user := range users {
@@ -148,7 +148,6 @@ func getChallenge(w http.ResponseWriter, r *http.Request) {
 }
 
 func submitChallenge(w http.ResponseWriter, r *http.Request) {
-	level++
 	log.Printf("_______________\n")
 	log.Printf("submitChallenge called:\n")
 	setHeaders(w, "POST")
@@ -162,6 +161,7 @@ func submitChallenge(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Failed to parse JSON body", http.StatusBadRequest)
 			return
 		}
+		countRequest(data.User)
 
 		// Check if the user is in the array
 		for _, user := range users {
@@ -175,7 +175,7 @@ func submitChallenge(w http.ResponseWriter, r *http.Request) {
 						log.Printf("User secret matches the one in the map: %s\n", data.Secret)
 						usersPoints[data.User]--
 						// Generating hash
-						if data.Content.Level == level {
+						if data.Content.Level == levels[data.User] {
 							if data.Content.Challenge.Username == data.User {
 								if data.Content.Challenge.Secret == usersSecrets[data.User] {
 									if data.Content.Challenge.Points == usersPoints[data.User] {
