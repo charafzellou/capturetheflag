@@ -14,7 +14,7 @@ const (
 )
 
 var (
-	level        uint
+	levels       = make(map[string]uint)
 	users        []string
 	usersSecrets = make(map[string]string)
 	usersPoints  = make(map[string]uint)
