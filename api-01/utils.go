@@ -31,7 +31,14 @@ func printTraffic(r *http.Request) {
 	log.Printf("r.Method: %s\n", r.Method)
 }
 
+func makeLogDir() {
+	if err := os.MkdirAll("logs", 0755); err != nil {
+		log.Fatalf("error creating log directory: %v", err)
+	}
+}
+
 func writeLogFile(content string) {
+	makeLogDir()
 	logFile, err := os.OpenFile("logs/api.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 	if err != nil {
 		log.Fatalf("error opening file: %v", err)
@@ -41,6 +48,7 @@ func writeLogFile(content string) {
 }
 
 func writeResultFile(content string) {
+	makeLogDir()
 	resultFile, err := os.OpenFile("logs/result.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 	if err != nil {
 		log.Fatalf("error opening file: %v", err)
