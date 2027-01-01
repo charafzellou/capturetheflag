@@ -1,55 +1,53 @@
-# capturetheflag
+# Capture the flag: a beginner HTTP API challenge in Go
 
-A simple Golang app that exposes APIs for challengers to find info in them.
+A small capture the flag (CTF) exercise written in Go with the standard library. You talk to an HTTP API, register a user, explore what the server offers and work your way to the flag.
 
-## Process
+The challenge lives in `api-01/`. If you want to play it, avoid reading the source code: it contains the answers.
 
-- User can register a username
-- User can check if their username is saved
-- User can get the secret attached to their username
-- User can request the challenge
-    - User can ask for a hint
-- User can submit the result to the challenge
+## Requirements
 
-## Available Routes
+Go 1.21 or later, and an HTTP client such as `curl` or Thunder Client. A dev container configuration with Go 1.21 is included.
 
-```md
-PATH                METHOD      BODY
-/ping			    GET
-/signup     	    POST        {"User" : "xxxx"}
-/check      	    POST        {"User" : "xxxx"}
-/secret     	    POST        {"User" : "xxxx"}
-/getLevel			POST		AuthRequest
-/getUserPoints		POST		AuthRequest
-/getChallenge		POST		AuthRequest
-/getHint			POST 		AuthRequest
-/submitChallenge	POST		FullRequest
+## Start the server
+
+This is the step for the organiser, or for you if you play alone.
+
+```bash
+git clone https://github.com/charafzellou/capturetheflag.git
+cd capturetheflag/api-01
+go run .
 ```
 
-## Request Body
+The server creates a `logs` directory if needed. It picks a random port between 1024 and 8191 at each launch and writes it to `logs/api.log`:
 
-```go
-Request struct {
-	User string `json:"User"`
-}
-AuthRequest struct {
-	User   string `json:"User"`
-	Secret string `json:"Secret"`
-}
+```bash
+tail -n 1 logs/api.log
+```
 
-FullRequest struct {
-	User    string `json:"User"`
-	Secret  string `json:"Secret"`
-	Content struct {
-		Level     uint `json:"Level"`
-		Challenge struct {
-			Username string `json:"Username"`
-			Secret   string `json:"Secret"`
-			Points   uint   `json:"Points"`
-		} `json:"Challenge"`
-		Protocol  string `json:"Protocol"`
-		SecretKey string `json:"SecretKey"`
-	} `json:"Content"`
-}
+If the chosen port is already in use, the server exits; start it again. Users, points and levels are kept in memory and are lost when the server stops. Levels are tracked per username, and signing up again keeps your points. Requests are handled one at a time, and request bodies are limited to 1 MiB.
 
-```go
+The server listens on all network interfaces, without TLS or authentication on the connection. Run it only on a network you trust.
+
+## First requests
+
+Replace `PORT` with the port of your server.
+
+```bash
+curl http://localhost:PORT/ping
+
+curl -X POST http://localhost:PORT/signup -d '{"User":"alice"}'
+
+curl -X POST http://localhost:PORT/check -d '{"User":"alice"}'
+```
+
+| Route | Method | Purpose |
+| --- | --- | --- |
+| `/ping` | GET | Check that the server is up |
+| `/signup` | POST | Register a username of 4 to 12 characters |
+| `/check` | POST | Check that a username is registered |
+
+The rest is for you to find. Read the server's responses carefully.
+
+## Licence
+
+[GNU Affero General Public License v3.0](LICENSE).
